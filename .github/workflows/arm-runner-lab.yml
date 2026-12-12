@@ -1,0 +1,80 @@
+name: arm runner lab
+on: push
+
+jobs:
+  x64:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: runner info
+        run: |
+          uname -m
+          nproc
+          grep -m1 'model name' /proc/cpuinfo || true
+          echo "runner.arch=${{ runner.arch }}"
+          lsb_release -ds
+
+      - name: tool check
+        run: |
+          for t in codeql chromium google-chrome microsoft-edge ghc pypy3 ansible docker pwsh; do
+            printf '%-16s %s\n' "$t" "$(command -v $t || echo none)"
+          done
+          ls -d /usr/local/lib/android 2>/dev/null || echo 'android sdk none'
+
+      - name: build measure
+        run: |
+          for i in 1 2 3; do
+            /usr/bin/time -f "compile_run_${i}_ms=%e" gcc -O2 -o bench bench/bench.c
+          done
+          ./bench 50000000
+
+      - name: write marker
+        run: |
+          mkdir -p markers
+          uname -m > markers/marker.txt
+          cat markers/marker.txt
+
+      - name: save cache
+        uses: actions/cache/save@v4
+        with:
+          path: markers
+          key: arch-demo-20261212
+
+  arm64:
+    needs: x64
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: runner info
+        run: |
+          uname -m
+          nproc
+          grep -m1 'model name' /proc/cpuinfo || true
+          echo "runner.arch=${{ runner.arch }}"
+          lsb_release -ds
+
+      - name: tool check
+        run: |
+          for t in codeql chromium google-chrome microsoft-edge ghc pypy3 ansible docker pwsh; do
+            printf '%-16s %s\n' "$t" "$(command -v $t || echo none)"
+          done
+          ls -d /usr/local/lib/android 2>/dev/null || echo 'android sdk none'
+
+      - name: restore cache
+        uses: actions/cache/restore@v4
+        with:
+          path: markers
+          key: arch-demo-20261212
+
+      - name: show restored marker
+        run: |
+          cat markers/marker.txt
+
+      - name: build measure
+        run: |
+          for i in 1 2 3; do
+            /usr/bin/time -f "compile_run_${i}_ms=%e" gcc -O2 -o bench bench/bench.c
+          done
+          ./bench 50000000
