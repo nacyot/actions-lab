@@ -25,9 +25,9 @@ jobs:
       - name: build measure
         run: |
           for i in 1 2 3; do
-            /usr/bin/time -f "compile_run_${i}_ms=%e" gcc -O2 -o bench bench/bench.c
+            /usr/bin/time -f "compile_run_${i}_ms=%e" gcc -O2 -o bench/bench-bin bench/bench.c
           done
-          ./bench 50000000
+          ./bench/bench-bin 50000000
 
       - name: write marker
         run: |
@@ -75,6 +75,6 @@ jobs:
       - name: build measure
         run: |
           for i in 1 2 3; do
-            /usr/bin/time -f "compile_run_${i}_ms=%e" gcc -O2 -o bench bench/bench.c
+            /usr/bin/time -f "compile_run_${i}_ms=%e" gcc -O2 -o bench/bench-bin bench/bench.c
           done
-          ./bench 50000000
+          ./bench/bench-bin 50000000
