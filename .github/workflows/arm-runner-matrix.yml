@@ -1,0 +1,20 @@
+name: arm runner matrix
+on: push
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: arch
+        run: |
+          uname -m
+          echo "runner.arch=${{ runner.arch }}"
+
+      - name: cache key
+        run: |
+          echo "key=${{ runner.os }}-${{ runner.arch }}-deps"
